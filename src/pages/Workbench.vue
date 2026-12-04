@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { meta } from '../core/workspace'
 import { controls, scenarios } from '../domain/controls'
+import { sealedBatches } from '../domain/batches'
 import { useWorkspace, workspace } from '../store'
 import FieldInput from '../components/FieldInput.vue'
 import ResultPanel from '../components/ResultPanel.vue'
@@ -14,6 +15,11 @@ const values = ref({ ...scenarios[0].values })
 const excluded = ref<string[]>([])
 const error = ref('')
 const run = computed(() => app.state.runs[0])
+const sealed = computed(() => sealedBatches(app.state.seals))
+function batchTag(item: { values: Record<string, string | number> }) {
+  const batch = String(item.values.batch ?? '').trim()
+  return batch ? `批次 ${batch}${sealed.value.has(batch) ? ' · 封存中' : ''}` : ''
+}
 function choose(index: number) {
   scenarioIndex.value = index
   values.value = { ...scenarios[index].values }
@@ -39,7 +45,7 @@ function submit() {
             @change="values[field.key] = $event" />
         </div>
         <fieldset class="checklist"><legend>输入记录</legend>
-          <label v-for="item in app.state.items" :key="item.id"><input type="checkbox" :checked="!excluded.includes(item.id)" @change="toggle(item.id)" />{{ item.name }}</label>
+          <label v-for="item in app.state.items" :key="item.id"><input type="checkbox" :checked="!excluded.includes(item.id)" @change="toggle(item.id)" />{{ item.name }}<small v-if="batchTag(item)">（{{ batchTag(item) }}）</small></label>
         </fieldset>
         <div class="actions"><AppButton primary type="submit" :disabled="app.state.role === 'reader'">{{ meta.action }}</AppButton>
           <RouterLink v-if="run" class="app-link" to="/handoff">转到{{ meta.modules[3] }}</RouterLink>

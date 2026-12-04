@@ -8,6 +8,7 @@ export function validateFields(fields: Field[], values: Parameters) {
       if (field.min !== undefined && value < field.min) return field.label + '应至少为 ' + field.min + '。'
       if (field.max !== undefined && value > field.max) return field.label + '应至多为 ' + field.max + '。'
     } else if (typeof value !== 'string' || !value.trim()) {
+      if (field.optional) continue
       return '请填写' + field.label + '。'
     } else if (field.type === 'select' && !field.options?.includes(value)) {
       return '请重新选择' + field.label + '。'

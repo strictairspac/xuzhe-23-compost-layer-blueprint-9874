@@ -8,6 +8,8 @@ export function readState(): State | undefined {
     const data = JSON.parse(localStorage.getItem(key) ?? 'null')
     if (!data || !Array.isArray(data.items) || !Array.isArray(data.runs) || !Array.isArray(data.handoffs)) return
     if (!['operator', 'reviewer', 'reader'].includes(data.role)) return
+    if (!Array.isArray(data.seals)) data.seals = []
+    data.handoffs = data.handoffs.map((handoff: State['handoffs'][number]) => ({ ...handoff, status: handoff.status ?? 'active' }))
     return data
   } catch {
     return undefined
